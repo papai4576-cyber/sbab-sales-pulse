@@ -10,17 +10,17 @@
 // 404 in a few months. If every model below starts failing, refresh this
 // list from the live catalog: curl https://openrouter.ai/api/v1/models |
 // jq -r '.data[] | select(.id | endswith(":free")) | .id'
-// Verified against /api/diag on 2026-10-07: laguna-s-2.1 gives clean,
-// direct answers; the Gemma models are solid but were rate-limited on
-// OpenRouter's shared free pool at the time (may recover, worth keeping);
-// the Nemotron "reasoning" models tend to dump their chain-of-thought as
-// the answer instead of a clean final response, even when told not to, so
-// they're last-resort only. Re-run /api/diag if this list goes stale.
+// Refreshed 2026-12-01 from the live catalog (poolside/laguna-s-2.1 and
+// nemotron-3-super-120b were removed upstream). Order is a best guess, not
+// verified answer quality; the Nemotron reasoning models are last because
+// they have dumped chain-of-thought as the answer before.
 const FALLBACK_FREE_MODELS = [
-  "poolside/laguna-s-2.1:free",
   "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
+  "baidu/ernie-5.5-flash-preview:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "recursive/flint-v1.0:free",
+  "particle-ai/particle-1:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
 ];
 
@@ -69,6 +69,7 @@ async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, tempe
               { role: "user", content: userPrompt },
             ],
             max_tokens: maxTokens,
+            reasoning: { exclude: true },
             temperature,
           }),
           signal: controller.signal,
