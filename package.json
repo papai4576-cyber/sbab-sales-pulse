@@ -5,5 +5,8 @@
   "description": "SBAB Sales Pulse dashboard + OpenRouter-backed AI endpoints",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
   }
 }

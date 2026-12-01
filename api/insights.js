@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const data = compactMonths(loadMonths());
+    const data = compactMonths((await loadMonths()).months);
     const idx = data.findIndex((m) => m.key === monthKey);
     if (idx === -1) {
       res.status(404).json({ error: `No data found for month ${monthKey}.` });

@@ -73,11 +73,20 @@ back to a note instead of a number for that month rather than guessing.
 `index.html` contains internal SKU-level revenue. If you host it publicly
 (Netlify/GitHub Pages free tiers are public), anyone with the link can read it.
 
+## Saved months (database)
+- Months uploaded in the dashboard are saved to a **private Vercel Blob store**
+  (`sbab-months`, files `months/YYYY-MM.json`) via `POST /api/months`, and load for
+  everyone on page open (`GET /api/months`). `data/months/*.json` is the committed
+  seed; a saved month with the same key overrides the seed.
+- Saving needs the `UPLOAD_PASSWORD` env var in Vercel; the dashboard prompts for it
+  (kept in sessionStorage). With it unset, saving is disabled (fails closed).
+- `BLOB_READ_WRITE_TOKEN` is set by the Blob integration. Local dev: `vercel env pull`
+  writes `.env.local` (git-ignored).
+- To make an uploaded month permanent in git too, copy it into `data/months/`.
+
 ## AI endpoints (api/)
 - `/api/chat` takes `{question}`, `/api/insights` takes `{monthKey}`. Month data is
-  read server-side from `data/months/` (bundled via `includeFiles` in `vercel.json`),
-  so the browser sends no data. Months uploaded in a browser session are NOT seen by
-  the AI until their JSON is added to `data/months/` and redeployed.
+  read server-side (seed files + saved Blob months), so the browser sends no data.
 - Per-IP in-memory rate limit (`api/_lib/ratelimit.js`, best-effort). For a hard
   limit add a Vercel Firewall rate-limit rule.
 - OpenRouter fallback chain has a 45s total budget (`api/_lib/openrouter.js`);
