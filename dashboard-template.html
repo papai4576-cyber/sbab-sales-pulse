@@ -578,6 +578,7 @@ function monthGaps(keys){
 
 // ================= DB layer =================
 let DB = null;
+let REMOTE = false; // true when /api/months is reachable
 let MONTHS = {}; // key "2026-07" -> month doc payload
 
 async function initDb(){
@@ -593,8 +594,19 @@ async function initDb(){
       snap.docs.forEach(d => { MONTHS[d.id] = d.data(); });
     } catch(e){ /* leave MONTHS as-is */ }
   } else {
-    statusEl.innerHTML = '<span class="dbdot off"></span>';
-    statusEl.title = 'Working offline for this session — new months won\'t be saved until this view can reach the database';
+    // Standalone/Vercel build: months live in the server-side store (/api/months).
+    try {
+      const r = await fetch('/api/months', {cache:'no-store'});
+      if(r.ok){
+        const j = await r.json();
+        Object.assign(MONTHS, j.months || {});
+        REMOTE = true;
+      }
+    } catch(e){ /* offline or opened from file:// -- fall back to bundled data */ }
+    statusEl.innerHTML = `<span class="dbdot${REMOTE?'':' off'}"></span>`;
+    statusEl.title = REMOTE
+      ? 'Connected — saved months are shared with everyone who opens this link'
+      : 'Offline — showing bundled data; new months cannot be saved from this view';
   }
   // seed with bundled July/August data if nothing saved yet (first-ever open)
   if(Object.keys(MONTHS).length === 0){
@@ -824,6 +836,24 @@ function confirmAndSave(monthKey, parsed){
   document.getElementById('cancelOverwriteBtn').addEventListener('click', () => box.remove());
 }
 
+async function saveRemote(monthKey, payload){
+  let pw = sessionStorage.getItem('sbabUploadPw') || window.prompt('Upload password (needed to save months):');
+  if(!pw) return {ok:false, error:'no password entered'};
+  try {
+    const res = await fetch('/api/months', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'x-upload-password': pw},
+      body: JSON.stringify({monthKey, month: payload}),
+    });
+    const j = await res.json().catch(()=>({}));
+    if(res.status === 401) sessionStorage.removeItem('sbabUploadPw');
+    if(!res.ok) return {ok:false, error: j.error || ('request failed (' + res.status + ')')};
+    sessionStorage.setItem('sbabUploadPw', pw);
+    return {ok:true};
+  } catch(e){
+    return {ok:false, error: 'network error'};
+  }
+}
 async function saveMonth(monthKey, parsed){
   const statusEl = document.getElementById('uploadStatus');
   const note = (document.getElementById('monthNote').value || '').trim();
@@ -843,6 +873,14 @@ async function saveMonth(monthKey, parsed){
     } catch(e){
       statusEl.className = 'upload-status show err';
       statusEl.textContent = 'Parsed OK but the save failed: ' + e.message;
+    }
+  } else if(REMOTE){
+    const r = await saveRemote(monthKey, payload);
+    if(r.ok){
+      statusEl.textContent = `Saved ${monthLabel(monthKey)} — it will be here on every device.`;
+    } else {
+      statusEl.className = 'upload-status show err';
+      statusEl.textContent = `Parsed OK but NOT saved: ${r.error} (it is only kept for this session).`;
     }
   } else {
     statusEl.textContent = `No live database in this view, so "${monthLabel(monthKey)}" is only kept for this session and won't persist on reload.`;

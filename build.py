@@ -119,7 +119,6 @@ def main():
         raise SystemExit(f"No month files found in {DATA_DIR}")
     html = bake_seed(html, seed)
     html = patch_csv_download(html)
-    html = hide_db_dot(html)
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(html)
     print(f"Built {OUT}  ({os.path.getsize(OUT):,} bytes)")

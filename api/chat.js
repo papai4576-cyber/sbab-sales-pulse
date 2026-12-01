@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const data = compactMonths(loadMonths());
+    const data = compactMonths((await loadMonths()).months);
     if (!data.length) {
       res.status(400).json({ error: "No month data is available on the server." });
       return;
