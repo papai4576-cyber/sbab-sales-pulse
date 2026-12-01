@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found]){display:none!important}</style></head><body>
 <title>SBAB Sales Pulse</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 .viz-root{
   color-scheme: light;
@@ -710,7 +710,7 @@ const MONTH_NAMES = ['January','February','March','April','May','June','July','A
 function populateMonthYearPickers(){
   const monthSel = document.getElementById('monthSelect');
   const yearSel = document.getElementById('yearSelect');
-  monthSel.innerHTML = MONTH_NAMES.map((m,i) => `<option value="${i}">${m}</option>`).join('');
+  monthSel.innerHTML = MONTH_NAMES.map((m,i) => `<option value="${i}">${escapeHtml(m)}</option>`).join('');
   const nowYear = new Date().getFullYear();
   const savedYears = monthKeysSorted().map(k => Number(k.split('-')[0]));
   const minYear = Math.min(nowYear - 6, ...(savedYears.length ? savedYears : [nowYear]));
@@ -766,13 +766,13 @@ document.getElementById('parseBtn').addEventListener('click', async () => {
     if(!parsed.saleSheetFound || parsed.saleRowCount === 0){
       statusEl.className = 'upload-status show err';
       statusEl.innerHTML = `This file doesn't look like a normal monthly export — a sales sheet with data couldn't be found (only "Return format" was ${parsed.returnSheetFound ? 'found, ' + parsed.returnRowCount + ' rows' : 'not found either'}). ` +
-        `Sheets in this file: ${parsed.allSheetNames.map(n => '"'+n+'"').join(', ')}. Nothing was saved — double-check this is the right export, or re-export it in the usual format.`;
+        `Sheets in this file: ${parsed.allSheetNames.map(n => '"'+escapeHtml(n)+'"').join(', ')}. Nothing was saved — double-check this is the right export, or re-export it in the usual format.`;
       return;
     }
     if(!parsed.headerOk){
       statusEl.className = 'upload-status show err';
       statusEl.innerHTML = `This file's sales sheet has different columns than expected, so nothing was saved (saving it could silently mix up quantities and revenue).<br>` +
-        parsed.headerMismatches.map(m => `&middot; ${m}`).join('<br>');
+        parsed.headerMismatches.map(m => `&middot; ${escapeHtml(m)}`).join('<br>');
       return;
     }
     statusEl.className = 'upload-status';
@@ -997,11 +997,11 @@ function renderBrands(brands, brandOrder){
   const active = brands.filter(b => b.cur_revenue > 0 || b.prev_revenue > 0);
   document.getElementById('brandLegend').innerHTML =
     `<span><span class="dot" style="background:var(--text-muted);opacity:.5"></span>${monthLabel(compareKeyA)}</span>` +
-    active.map(b => `<span><span class="dot" style="background:${colorForBrand(b.brand, brandOrder)}"></span>${b.brand} (${monthLabel(compareKeyB)})</span>`).join('');
+    active.map(b => `<span><span class="dot" style="background:${colorForBrand(b.brand, brandOrder)}"></span>${escapeHtml(b.brand)} (${monthLabel(compareKeyB)})</span>`).join('');
   const maxRev = Math.max(...active.map(b => Math.max(b.prev_revenue, b.cur_revenue)), 1);
   document.getElementById('brandBars').innerHTML = active.map(b => `
     <div class="barrow">
-      <div class="lbl" title="${b.brand}">${b.brand}</div>
+      <div class="lbl" title="${escapeHtml(b.brand)}">${escapeHtml(b.brand)}</div>
       <div class="bartrack">
         <div class="bar prev" style="width:${(b.prev_revenue/maxRev*100).toFixed(1)}%"></div>
         <div class="bar cur" style="width:${(b.cur_revenue/maxRev*100).toFixed(1)}%; background:${colorForBrand(b.brand, brandOrder)}"></div>
@@ -1017,7 +1017,7 @@ function renderBrands(brands, brandOrder){
     </tr></thead>
     <tbody>${active.map(b => `
       <tr>
-        <td>${b.brand}</td>
+        <td>${escapeHtml(b.brand)}</td>
         <td class="num">${b.sku_count}</td>
         <td class="num">${fmtINR(b.prev_revenue)}</td>
         <td class="num">${fmtINR(b.cur_revenue)}</td>
@@ -1035,8 +1035,8 @@ function populateMoversFilters(products){
   const curBrand = brandSel.value, curDiv = divSel.value;
   const brands = [...new Set(products.map(p=>p.brand))].sort();
   const divs = [...new Set(products.map(p=>p.division))].sort();
-  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${b}" ${b===curBrand?'selected':''}>${b}</option>`).join('');
-  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${d}" ${d===curDiv?'selected':''}>${d}</option>`).join('');
+  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${escapeHtml(b)}" ${b===curBrand?'selected':''}>${escapeHtml(b)}</option>`).join('');
+  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${escapeHtml(d)}" ${d===curDiv?'selected':''}>${escapeHtml(d)}</option>`).join('');
 }
 document.getElementById('moversBrandFilter').addEventListener('change', () => renderMovers(window.__PRODUCTS__ || []));
 document.getElementById('moversDivisionFilter').addEventListener('change', () => renderMovers(window.__PRODUCTS__ || []));
@@ -1052,7 +1052,7 @@ function renderMovers(products){
   const maxAbs = Math.max(...gainers.map(p=>Math.abs(p.delta)), ...decliners.map(p=>Math.abs(p.delta)), 1);
   const list = (arr, color) => arr.map(p => `
     <div class="mover-row">
-      <div class="lbl" title="${p.name}">${p.name}</div>
+      <div class="lbl" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</div>
       <div class="mover-track"><div class="mover-fill" style="width:${(Math.abs(p.delta)/maxAbs*100).toFixed(1)}%; background:${color}"></div></div>
       <div class="mover-val" style="color:${color}">${p.delta>0?'+':''}${fmtINR(p.delta)}</div>
     </div>`).join('');
@@ -1068,7 +1068,7 @@ function renderDivisions(divisions, total){
     const cls = d.cur_revenue >= d.prev_revenue ? 'up' : 'down';
     return `<div class="divrow">
       <div>
-        <div class="name">${d.division} <span class="pill">${total ? (d.cur_revenue/total*100).toFixed(1) : '0'}% of revenue</span></div>
+        <div class="name">${escapeHtml(d.division)} <span class="pill">${total ? (d.cur_revenue/total*100).toFixed(1) : '0'}% of revenue</span></div>
         <div class="divtrack"><div class="divfill" style="width:${(d.cur_revenue/maxRev*100).toFixed(1)}%; background:var(--s1)"></div></div>
       </div>
       <div class="num ${cls}" style="text-align:right; font-size:12px; font-weight:600;">${fmtPct(pct)}</div>
@@ -1099,7 +1099,7 @@ function renderSkuTab(which){
   if(!list || !list.length){ el.innerHTML = '<p class="desc">None.</p>'; return; }
   el.innerHTML = list.map(p => `
     <div class="row">
-      <span class="nm" title="${p.name}">${p.name} <span class="pill">${p.brand}</span></span>
+      <span class="nm" title="${escapeHtml(p.name)}">${escapeHtml(p.name)} <span class="pill">${escapeHtml(p.brand)}</span></span>
       <span class="v">${fmtINR(which==='new'?p.cur_revenue:p.prev_revenue)}</span>
     </div>`).join('');
 }
@@ -1117,8 +1117,8 @@ function populateProductFilters(products){
   const curBrand = brandSel.value, curDiv = divSel.value;
   const brands = [...new Set(products.map(p=>p.brand))].sort();
   const divs = [...new Set(products.map(p=>p.division))].sort();
-  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${b}" ${b===curBrand?'selected':''}>${b}</option>`).join('');
-  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${d}" ${d===curDiv?'selected':''}>${d}</option>`).join('');
+  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${escapeHtml(b)}" ${b===curBrand?'selected':''}>${escapeHtml(b)}</option>`).join('');
+  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${escapeHtml(d)}" ${d===curDiv?'selected':''}>${escapeHtml(d)}</option>`).join('');
 }
 
 function renderProductTable(products){
@@ -1146,9 +1146,9 @@ function renderProductTable(products){
     </tr></thead>
     <tbody>${rows.map(p => `
       <tr>
-        <td title="${p.name}" class="prod-name">${p.name}</td>
-        <td>${p.brand}</td>
-        <td>${p.division}</td>
+        <td title="${escapeHtml(p.name)}" class="prod-name">${escapeHtml(p.name)}</td>
+        <td>${escapeHtml(p.brand)}</td>
+        <td>${escapeHtml(p.division)}</td>
         <td class="num">${fmtNum(p.prev_units)}</td>
         <td class="num">${fmtNum(p.cur_units)}</td>
         <td class="num">${fmtINR(p.prev_revenue)}</td>
@@ -1313,8 +1313,8 @@ function populateTrendFilters(rows){
   const curBrand = brandSel.value, curDiv = divSel.value;
   const brands = [...new Set(rows.map(r=>r.brand))].sort();
   const divs = [...new Set(rows.map(r=>r.division))].sort();
-  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${b}" ${b===curBrand?'selected':''}>${b}</option>`).join('');
-  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${d}" ${d===curDiv?'selected':''}>${d}</option>`).join('');
+  brandSel.innerHTML = '<option value="">All brands</option>' + brands.map(b=>`<option value="${escapeHtml(b)}" ${b===curBrand?'selected':''}>${escapeHtml(b)}</option>`).join('');
+  divSel.innerHTML = '<option value="">All categories</option>' + divs.map(d=>`<option value="${escapeHtml(d)}" ${d===curDiv?'selected':''}>${escapeHtml(d)}</option>`).join('');
 }
 function renderTrendTable(){
   const {keys, rows} = buildAllMonthSeries();
@@ -1343,9 +1343,9 @@ function renderTrendTable(){
     </tr></thead>
     <tbody>${enriched.map(r => `
       <tr>
-        <td title="${r.name}" class="prod-name">${r.name}</td>
-        <td>${r.brand}</td>
-        <td>${r.division}</td>
+        <td title="${escapeHtml(r.name)}" class="prod-name">${escapeHtml(r.name)}</td>
+        <td>${escapeHtml(r.brand)}</td>
+        <td>${escapeHtml(r.division)}</td>
         <td class="num">${r.activeMonths} / ${keys.length}</td>
         <td class="num">${fmtINR(r.total)}</td>
         <td class="num">${fmtINR(r.avg)}</td>
@@ -1399,7 +1399,7 @@ function renderBrandTrendChart(){
     return sum(b) - sum(a);
   }).slice(0,4);
   const palette = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
-  legendEl.innerHTML = brands.map((b,i) => `<span><span class="dot" style="background:${palette[i]}"></span>${b}</span>`).join('');
+  legendEl.innerHTML = brands.map((b,i) => `<span><span class="dot" style="background:${palette[i]}"></span>${escapeHtml(b)}</span>`).join('');
 
   const W = 1100, H = 220, padL = 56, padR = 16, padT = 12, padB = 26;
   const maxVal = Math.max(...brands.flatMap(b => keys.map(k => brandTotals[b][k]||0)), 1);
@@ -1422,7 +1422,7 @@ function renderBrandTrendChart(){
       const d = `M ${x(i-1).toFixed(1)} ${y(vals[i-1]).toFixed(1)} L ${x(i).toFixed(1)} ${y(vals[i]).toFixed(1)}`;
       segs += `<path d="${d}" fill="none" stroke="${palette[bi]}" stroke-width="2" ${gapAfterSet.has(i-1) ? 'stroke-dasharray="5,4" opacity="0.55"' : ''}/>`;
     }
-    const pts = vals.map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${palette[bi]}"><title>${b} — ${monthLabel(keys[i])}: ${fmt(v)}</title></circle>`).join('');
+    const pts = vals.map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${palette[bi]}"><title>${escapeHtml(b)} — ${monthLabel(keys[i])}: ${fmt(v)}</title></circle>`).join('');
     return segs + pts;
   }).join('');
   el.innerHTML = `<svg class="trend-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
@@ -1655,7 +1655,7 @@ async function generateInsights(monthKey, force){
   try {
     const res = await fetch('/api/insights', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({monthKey, months: MONTHS}),
+      body: JSON.stringify({monthKey}),
     });
     const data = await res.json();
     if(!res.ok) throw new Error(data.error || ('Request failed (' + res.status + ')'));
@@ -1689,7 +1689,7 @@ async function sendChat(){
   try {
     const res = await fetch('/api/chat', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({question, months: MONTHS}),
+      body: JSON.stringify({question}),
     });
     const data = await res.json();
     thinking.remove();

@@ -13,7 +13,7 @@ labelled "Unmapped/Other".
 - `dashboard-template.html` is the dashboard source. It began as an interactive
   Claude artifact that read/wrote months to Claude's artifact database.
 - `data/months/*.json` holds the real data — one file per month
-  (`YYYY-MM.json`), currently Sep 2025 → Aug 2026 (12 months).
+  (`YYYY-MM.json`), currently Sep 2025 → Sep 2026 (13 months).
 - `build.py` bakes every month in `data/months/` into the template and writes
   **`index.html`** — a fully standalone page with no Claude runtime, no login,
   and no database. That's the file you deploy or open.
@@ -26,10 +26,10 @@ So the data lives in `data/months/`, NOT in the HTML. Edit the JSON, rebuild.
 - **Rebuild the dashboard:** `python3 build.py`
 - **Preview locally:** `python3 -m http.server 8000` then open
   http://localhost:8000/index.html
-- **Add a month:** create `data/months/2026-09.json` with the same shape as the
+- **Add a month:** create `data/months/2026-10.json` with the same shape as the
   others, then `python3 build.py`.
-- **Deploy:** host `index.html` on any static host (Netlify, GitHub Pages,
-  Cloudflare Pages). It's a single self-contained file.
+- **Deploy:** on Vercel (the AI endpoints in `api/` need it). `index.html` alone
+  also works on any static host, minus the AI features.
 
 ## Month JSON shape
 ```json
@@ -72,3 +72,14 @@ back to a note instead of a number for that month rather than guessing.
 ## Privacy note
 `index.html` contains internal SKU-level revenue. If you host it publicly
 (Netlify/GitHub Pages free tiers are public), anyone with the link can read it.
+
+## AI endpoints (api/)
+- `/api/chat` takes `{question}`, `/api/insights` takes `{monthKey}`. Month data is
+  read server-side from `data/months/` (bundled via `includeFiles` in `vercel.json`),
+  so the browser sends no data. Months uploaded in a browser session are NOT seen by
+  the AI until their JSON is added to `data/months/` and redeployed.
+- Per-IP in-memory rate limit (`api/_lib/ratelimit.js`, best-effort). For a hard
+  limit add a Vercel Firewall rate-limit rule.
+- OpenRouter fallback chain has a 45s total budget (`api/_lib/openrouter.js`);
+  upstream errors are logged server-side, not returned to the browser.
+- Needs `OPENROUTER_API_KEY` in Vercel env vars.
