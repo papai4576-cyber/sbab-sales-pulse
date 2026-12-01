@@ -27,7 +27,7 @@
   {
    "code": 2082616400200010,
    "name": "VITA EX (G) PLUS 20 CP",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "SEXUAL WELLNESS",
    "units": 210.0,
    "revenue": 137152.78,
@@ -387,7 +387,7 @@
   {
    "code": 2082616400200020,
    "name": "VITA EX (G) WOMEN 20 CP",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "SEXUAL WELLNESS",
    "units": 20.0,
    "revenue": 7693.74,
@@ -685,7 +685,7 @@
    "code": 1040660401000110,
    "name": "CHYAWANPRASH (AWLEH) (SP Pk) 1kg+200g EX",
    "brand": "Baidyanath",
-   "division": "Uncategorized",
+   "division": "CHYAWANPRASH",
    "units": 12.0,
    "revenue": 3811.29,
    "grossRevenue": 4295.25
@@ -809,7 +809,7 @@
   },
   {
    "code": 3033128110000120,
-   "name": "3033128110000120",
+   "name": "NEEM KARELA JAMUN JUICE (SBAB) 1 LT",
    "brand": "Baidyanath",
    "division": "HERBAL JUICE",
    "units": 14.0,
@@ -828,7 +828,7 @@
   {
    "code": 9030200205000000,
    "name": "GOODCARE_A2 GHEE 500 ML",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "GHEE",
    "units": 3.0,
    "revenue": 3083.12,
@@ -900,7 +900,7 @@
   {
    "code": 2082616400200030,
    "name": "VITA EX (G) 20 CP",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "SEXUAL WELLNESS",
    "units": 7.0,
    "revenue": 2895.25,
@@ -909,7 +909,7 @@
   {
    "code": 1012859300600200,
    "name": "GOODCARE MORINGA TABLET (500 MG) 60 TB",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "TABLET",
    "units": 16.0,
    "revenue": 2880.73,
@@ -1153,7 +1153,7 @@
    "code": 1040660402000310,
    "name": "CHYAWANPRASH (AWLEH) (SP PK) 2kg+400g EX",
    "brand": "Baidyanath",
-   "division": "Uncategorized",
+   "division": "CHYAWANPRASH",
    "units": 4.0,
    "revenue": 2286.96,
    "grossRevenue": 2401.3
@@ -1439,7 +1439,7 @@
   },
   {
    "code": 2082628406000110,
-   "name": "2082628406000110",
+   "name": "SHE-LAJIT 655 MG CAPSULE",
    "brand": "Baidyanath",
    "division": "SEXUAL WELLNESS",
    "units": 2.0,
@@ -1720,7 +1720,7 @@
    "code": 1040660400500210,
    "name": "CHYAWANPRASH (AWLEH) (SP PK)500 g+75g EX",
    "brand": "Baidyanath",
-   "division": "Uncategorized",
+   "division": "CHYAWANPRASH",
    "units": 3.0,
    "revenue": 568.56,
    "grossRevenue": 793.0
@@ -1809,7 +1809,7 @@
   {
    "code": 1012859300600500,
    "name": "GOODCARE SHATAVARI TABLET(500MG) 60TB",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "TABLET",
    "units": 2.0,
    "revenue": 426.86,
@@ -1818,7 +1818,7 @@
   {
    "code": 1012859300600600,
    "name": "GOODCARE BRAHMI TABLET (500 MG) 60 TB",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "TABLET",
    "units": 2.0,
    "revenue": 426.66,
@@ -1898,7 +1898,7 @@
   },
   {
    "code": 2070467900500010,
-   "name": "2070467900500010",
+   "name": "GC SUN SHIELD SUNBLOCK SPF 50",
    "brand": "Goodcare",
    "division": "SKIN CARE",
    "units": 1.0,
@@ -1917,7 +1917,7 @@
   {
    "code": 1012859300600400,
    "name": "GOODCARE ARJUNA TABLET (500 MG) 60 TB",
-   "brand": "Baidyanath",
+   "brand": "Goodcare",
    "division": "TABLET",
    "units": 1.0,
    "revenue": 230.57,
