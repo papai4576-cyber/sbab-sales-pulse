@@ -1,5 +1,7 @@
 const { compactMonths } = require("./_lib/compact");
 const { callOpenRouter } = require("./_lib/openrouter");
+const { loadMonths } = require("./_lib/data");
+const { check } = require("./_lib/ratelimit");
 
 const MAX_QUESTION_LENGTH = 600;
 
@@ -9,8 +11,15 @@ module.exports = async (req, res) => {
     return;
   }
 
+  const wait = check(req);
+  if (wait) {
+    res.setHeader("Retry-After", String(wait));
+    res.status(429).json({ error: `Too many requests. Try again in ${wait}s.` });
+    return;
+  }
+
   try {
-    const { question, months } = req.body || {};
+    const { question } = req.body || {};
     if (!question || typeof question !== "string" || !question.trim()) {
       res.status(400).json({ error: 'Missing "question".' });
       return;
@@ -20,9 +29,9 @@ module.exports = async (req, res) => {
       return;
     }
 
-    const data = compactMonths(months || {});
+    const data = compactMonths(loadMonths());
     if (!data.length) {
-      res.status(400).json({ error: "No month data was sent with the request." });
+      res.status(400).json({ error: "No month data is available on the server." });
       return;
     }
 

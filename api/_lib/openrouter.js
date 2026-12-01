@@ -30,6 +30,10 @@ function candidateModels() {
   return [...new Set(list)];
 }
 
+// Total time across the whole fallback chain; keep below maxDuration in vercel.json.
+const TOTAL_BUDGET_MS = 45000;
+const PER_MODEL_MS = 20000;
+
 async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, temperature = 0.3 }) {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
@@ -41,10 +45,13 @@ async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, tempe
   }
 
   let lastError = null;
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (const model of candidateModels()) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3000) break;
     try {
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 25000);
+      const timeout = setTimeout(() => controller.abort(), Math.min(PER_MODEL_MS, remaining));
       let res;
       try {
         res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -87,7 +94,10 @@ async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, tempe
       continue;
     }
   }
-  throw lastError || new Error("All OpenRouter models failed.");
+  if (lastError) console.error("OpenRouter failed:", lastError.message);
+  const err = new Error("The AI service is unavailable right now. Please try again shortly.");
+  err.code = "upstream";
+  throw err;
 }
 
 module.exports = { callOpenRouter };

@@ -1,5 +1,7 @@
 const { compactMonths } = require("./_lib/compact");
 const { callOpenRouter } = require("./_lib/openrouter");
+const { loadMonths } = require("./_lib/data");
+const { check } = require("./_lib/ratelimit");
 
 const HISTORY_MONTHS = 7; // target month + up to 6 prior
 
@@ -9,14 +11,21 @@ module.exports = async (req, res) => {
     return;
   }
 
+  const wait = check(req);
+  if (wait) {
+    res.setHeader("Retry-After", String(wait));
+    res.status(429).json({ error: `Too many requests. Try again in ${wait}s.` });
+    return;
+  }
+
   try {
-    const { monthKey, months } = req.body || {};
-    if (!monthKey || typeof monthKey !== "string") {
+    const { monthKey } = req.body || {};
+    if (!monthKey || typeof monthKey !== "string" || !/^\d{4}-\d{2}$/.test(monthKey)) {
       res.status(400).json({ error: 'Missing "monthKey".' });
       return;
     }
 
-    const data = compactMonths(months || {});
+    const data = compactMonths(loadMonths());
     const idx = data.findIndex((m) => m.key === monthKey);
     if (idx === -1) {
       res.status(404).json({ error: `No data found for month ${monthKey}.` });
