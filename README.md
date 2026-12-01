@@ -29,7 +29,7 @@ python3 -m http.server 8000
 | `CLAUDE.md` | Notes for working on this with Claude Code |
 
 ## Add a new month
-1. Create `data/months/2026-09.json` matching the shape of the existing files
+1. Create `data/months/2026-10.json` matching the shape of the existing files
    (see `CLAUDE.md`).
 2. Run `python3 build.py`.
 3. Re-deploy / re-send `index.html`.
