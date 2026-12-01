@@ -33,6 +33,9 @@ function candidateModels() {
 // Total time across the whole fallback chain; keep below maxDuration in vercel.json.
 const TOTAL_BUDGET_MS = 45000;
 const PER_MODEL_MS = 20000;
+// Reasoning models spend max_tokens on hidden thinking and can return empty
+// content if the cap is tight, so leave room beyond the visible answer.
+const REASONING_HEADROOM = 2500;
 
 async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, temperature = 0.3 }) {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -68,8 +71,8 @@ async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, tempe
               { role: "system", content: systemPrompt },
               { role: "user", content: userPrompt },
             ],
-            max_tokens: maxTokens,
-            reasoning: { exclude: true },
+            max_tokens: maxTokens + REASONING_HEADROOM,
+            reasoning: { effort: "low", exclude: true },
             temperature,
           }),
           signal: controller.signal,
@@ -81,12 +84,14 @@ async function callOpenRouter({ systemPrompt, userPrompt, maxTokens = 700, tempe
       if (!res.ok) {
         const body = await res.text().catch(() => "");
         lastError = new Error(`${model} responded ${res.status}: ${body.slice(0, 300)}`);
+        console.error(lastError.message);
         continue;
       }
       const data = await res.json();
       const content = data?.choices?.[0]?.message?.content;
       if (!content || !content.trim()) {
         lastError = new Error(`${model} returned an empty response.`);
+        console.error(lastError.message);
         continue;
       }
       return { text: content.trim(), model };
